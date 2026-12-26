@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branch Records Mailer</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f6fd0'/%3E%3Cstop offset='1' stop-color='%230f2350'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url%28%23g%29'/%3E%3Crect x='11' y='18' width='42' height='29' rx='5' fill='%23fff'/%3E%3Cpath d='M14 23l18 14 18-14' fill='none' stroke='%232f6fd0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='17' r='7' fill='%2322c55e' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E"><meta name="theme-color" content="#0f2350"><link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+</head><body>
+<div class="ticker" role="note" aria-label="Access notice"><div class="tk"><span>This is an authorized page for authorized private users only.</span><span>Unauthorized access or use is prohibited.</span><span>This is an authorized page for authorized private users only.</span><span>Unauthorized access or use is prohibited.</span><span>This is an authorized page for authorized private users only.</span><span>Unauthorized access or use is prohibited.</span><span>This is an authorized page for authorized private users only.</span><span>Unauthorized access or use is prohibited.</span></div></div>
+<header class="top"><div class="brand"><svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff" fill-opacity=".14"/><rect x="11" y="18" width="42" height="29" rx="5" fill="#fff"/><path d="M14 23l18 14 18-14" fill="none" stroke="#2f6fd0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="17" r="7" fill="#22c55e" stroke="#fff" stroke-width="3"/></svg><div><h1>Branch Records Mailer</h1><p>Split one Excel file by prefix and email each branch its own records inside the email. Excel data is processed in your browser only.</p></div></div>
+<button id="openSettings" class="hd-btn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button></header>
+<main class="layout">
+<div class="col-main">
+<section class="card"><h2><span class="step">1</span>Upload raw Excel file</h2><p class="sub">Just upload the raw file. Net Equity and Total Open Position are found automatically, and the margin is calculated for you.</p>
+<div class="drop"><input type="file" id="file" accept=".xlsx,.xls" aria-label="Raw Excel file"></div><div id="fileInfo"></div><div id="uploadMsg" class="msg hidden"></div></section>
+<div id="flow" class="hidden">
+<section class="card"><h2><span class="step">2</span>Review records and recipients</h2><p class="sub">Only records whose margin qualifies move on to prefixes and emails.</p>
+<div id="colAsk" class="ask hidden"></div><div id="sumLine"></div>
+<div class="field"><label>Branch code column<select id="colSel"></select></label><small id="colNote"></small></div>
+<div id="idList"></div><div id="noPfxList" class="ask hidden"></div><div id="mapAsk" class="ask hidden"></div>
+<h3>Recipients and CC by prefix</h3>
+<div class="tw"><table class="map"><thead><tr><th>Prefix</th><th>Records</th><th>Recipients</th><th>CC</th><th>Status</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+<p class="hint">Saved per prefix in this browser only (localStorage), so new files reuse them. Excel records are never saved.</p>
+<div class="actions"><button class="saveBtn">Save Settings</button></div><div class="saveNote msg hidden"></div></section>
+<div class="band"><h2><span class="step">3</span>Main email</h2><p class="sub">The email you send every time. An optional Alternative Email lives in the side column.</p></div>
+<div id="tpls"></div>
+<div class="actions pad"><button class="saveBtn">Save Settings</button></div><div class="saveNote msg hidden"></div>
+<section class="card"><h2><span class="step">4</span>Preview and send</h2><p class="sub">Each selected prefix gets its own email with only its records in the body.</p>
+<div class="actions"><button id="previewBtn" class="alt">Preview emails</button><button id="sendBtn">Send all</button><button id="retryBtn" class="alt hidden">Retry failed only</button></div>
+<div id="sendMsg" class="msg hidden"></div><div id="prog"></div>
+<div class="tw"><table><thead><tr><th>Template</th><th>Prefix</th><th>To</th><th>Records</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="actions"><button id="resetBtn" class="alt">Clear uploaded data and start over</button></div></section>
+</div>
+</div>
+<aside class="col-side" aria-label="Side panel">
+<div class="card sc"><h3>Gmail account</h3><div id="acct" class="acct"></div>
+<div class="actions"><button id="signBtn" class="alt sm">Sign in with Google</button><button id="switchBtn" class="alt sm hidden">Use another account</button><button id="outBtn" class="alt sm hidden">Sign out</button></div>
+<div id="cfgWarn" class="msg err hidden"></div><div id="authMsg" class="msg hidden"></div></div>
+<div id="sideFlow" class="hidden">
+<div class="card sc"><h3>Notices <span id="noteCount" class="badge hidden">0</span></h3><p id="noteEmpty" class="note">Nothing needs your attention.</p><div id="sideNotes"></div><div id="sideFlags"></div></div>
+<div id="altMail"></div>
+</div>
+</aside>
+</main>
+<div id="scrim" class="scrim"></div>
+<aside id="drawer" class="drawer" aria-hidden="true" aria-label="Settings">
+<div class="dr-h"><div><h2>Settings</h2><p class="sub">Saved in this browser. All of it stays editable.</p></div><button id="closeSettings" class="alt ic" type="button" aria-label="Close settings">&#10005;</button></div>
+<div class="dr-b">
+<div class="grp"><h3>Margin filter</h3><label>Margin threshold (%)<input id="setThr" type="number" step="0.01"></label><small>Records with a margin other than 0% and up to this value (negatives included) are emailed.</small></div>
+<div class="grp"><h3>Sample Excel template</h3><small>Used only for the email table's column headings and their order.</small><input type="file" id="tplFile" accept=".xlsx,.xls" aria-label="Sample Excel template"><p id="tplInfo"></p><button id="tplDel" class="alt sm hidden" type="button">Remove sample template</button><div id="setMsg" class="msg hidden"></div></div>
+<div class="grp"><h3>Saved data</h3><small>Recipients, templates, column choices and remembered prefixes live only in this browser.</small><button id="wipeBtn" class="alt sm dng" type="button">Delete all saved data</button></div>
+</div>
+<div class="dr-f"><button class="saveBtn">Save Settings</button><div class="saveNote msg hidden"></div></div></aside>
+<dialog id="dlg"><h2 id="dTitle"></h2><div class="tw"><table><thead><tr><th>Template</th><th>Prefix</th><th>To</th><th>CC</th><th>Subject</th><th>Records</th><th></th></tr></thead><tbody id="dRows"></tbody></table></div>
+<p id="dWarn"></p><iframe id="dFrame" sandbox title="Email preview"></iframe><small id="dNote"></small>
+<div class="actions"><button id="okSend">Confirm and send</button><button id="cancelSend" class="alt">Close</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="js/config.js"></script><script src="js/filtering.js"></script><script src="js/sanitize.js"></script><script src="js/app.js"></script>
+
+<!-- Mohammad Ayan — The Signature -->
+
+<style>
+  #ayan-signature-trigger {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9998;
+    padding: 18px 10px;
+    writing-mode: vertical-rl;
+    background: linear-gradient(145deg, #e3d2b5, #b89b70);
+    color: #30271f;
+    border: none;
+    border-radius: 10px 0 0 10px;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 4px 25px #0002;
+    transition: box-shadow 0.3s ease;
+  }
+
+  #ayan-signature-trigger:hover {
+    box-shadow: 0 0 25px #c4a57488;
+  }
+
+  #ayan-signature-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    width: 350px;
+    max-width: calc(100vw - 40px);
+    box-sizing: border-box;
+    transform: translate(110%, -50%);
+    background: #F5F1E9;
+    border: 1px solid #d9cbb4;
+    border-radius: 18px;
+    padding: 65px 24px 55px;
+    text-align: center;
+    box-shadow: 0 20px 70px #0003;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.6s cubic-bezier(.22, 1, .36, 1),
+                opacity 0.4s ease,
+                visibility 0.6s;
+  }
+
+  #ayan-signature-panel.is-open {
+    transform: translate(0, -50%);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  #ayan-signature-close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    background: transparent;
+    border: none;
+    color: #807568;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  #ayan-signature-panel .signature-label {
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #807568;
+    min-height: 24px;
+    margin: 0 0 18px;
+  }
+
+  #ayan-signature-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(25px, 6vw, 33px);
+    font-weight: 400;
+    font-style: italic;
+    color: #29241E;
+    margin: 0;
+    min-height: 42px;
+  }
+
+  #ayan-signature-panel .signature-line {
+    display: block;
+    width: 110px;
+    height: 15px;
+    margin: 8px auto 15px;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+
+  #ayan-signature-tagline {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    color: #807568;
+    min-height: 24px;
+    margin: 0;
+    letter-spacing: 0.4px;
+  }
+
+  #ayan-signature-panel .typing::after {
+    content: "|";
+    color: #B89B70;
+    margin-left: 2px;
+    animation: ayan-blink 0.7s infinite;
+  }
+
+  @keyframes ayan-blink {
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #ayan-signature-panel,
+    #ayan-signature-panel .signature-line {
+      transition: none;
+    }
+
+    #ayan-signature-panel .typing::after {
+      animation: none;
+    }
+  }
+</style>
+
+<button id="ayan-signature-trigger"
+        aria-controls="ayan-signature-panel"
+        aria-expanded="false">
+  ✦ The Signature
+</button>
+
+<aside id="ayan-signature-panel"
+       aria-label="Developer signature"
+       aria-hidden="true"
+       inert>
+
+  <button id="ayan-signature-close"
+          aria-label="Close signature">×</button>
+
+  <p class="signature-label"
+     id="ayan-signature-label"></p>
+
+  <h2 id="ayan-signature-name"></h2>
+
+  <svg class="signature-line"
+       viewBox="0 0 120 10"
+       aria-hidden="true">
+    <path d="M2 7 Q55 -4 118 5"
+          fill="none"
+          stroke="#A48A60"
+          stroke-width="1.2"/>
+  </svg>
+
+  <p id="ayan-signature-tagline"></p>
+
+</aside>
+
+<script>
+(() => {
+  const trigger = document.getElementById("ayan-signature-trigger");
+  const panel = document.getElementById("ayan-signature-panel");
+  const close = document.getElementById("ayan-signature-close");
+  const label = document.getElementById("ayan-signature-label");
+  const name = document.getElementById("ayan-signature-name");
+  const tagline = document.getElementById("ayan-signature-tagline");
+  const line = panel.querySelector(".signature-line");
+
+  let animationId = 0;
+
+  const wait = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+  async function typewriter(element, text, speed, id) {
+    element.textContent = "";
+    element.classList.add("typing");
+
+    for (const character of text) {
+      if (id !== animationId) return;
+
+      element.textContent += character;
+      await wait(speed);
+    }
+
+    if (id === animationId) {
+      element.classList.remove("typing");
+    }
+  }
+
+  async function openSignature() {
+    const id = ++animationId;
+
+    [label, name, tagline].forEach(el => {
+      el.textContent = "";
+      el.classList.remove("typing");
+    });
+
+    line.style.opacity = "0";
+
+    panel.inert = false;
+    panel.classList.add("is-open");
+    panel.setAttribute("aria-hidden", "false");
+    trigger.setAttribute("aria-expanded", "true");
+    close.focus();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      label.textContent = "A DIGITAL ORIGINAL BY";
+      name.textContent = "Mohammad Ayan.";
+      tagline.textContent = "Where logic becomes art.";
+      line.style.opacity = "1";
+      return;
+    }
+
+    await wait(600);
+    if (id !== animationId) return;
+
+    await typewriter(label, "A DIGITAL ORIGINAL BY", 35, id);
+    if (id !== animationId) return;
+
+    await wait(250);
+    if (id !== animationId) return;
+
+    await typewriter(name, "Mohammad Ayan.", 90, id);
+    if (id !== animationId) return;
+
+    line.style.opacity = "1";
+
+    await wait(600);
+    if (id !== animationId) return;
+
+    await typewriter(tagline, "Where logic becomes art.", 55, id);
+  }
+
+  function closeSignature() {
+    animationId++;
+    panel.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+    panel.inert = true;
+    trigger.setAttribute("aria-expanded", "false");
+
+    [label, name, tagline].forEach(el =>
+      el.classList.remove("typing")
+    );
+
+    trigger.focus();
+  }
+
+  trigger.addEventListener("click", () => {
+    if (panel.classList.contains("is-open")) {
+      closeSignature();
+    } else {
+      openSignature();
+    }
+  });
+
+  close.addEventListener("click", closeSignature);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" &&
+        panel.classList.contains("is-open")) {
+      closeSignature();
+    }
+  });
+})();
+</script>
+
+</body></html>
