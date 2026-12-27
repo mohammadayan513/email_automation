@@ -6,5 +6,5 @@
  * in Google Cloud Console (localhost, GitHub Pages, etc.); no per-site change is needed.
  */
 window.APP_CONFIG = Object.freeze({
-  GOOGLE_CLIENT_ID: "" // e.g. "123456789-abcdefg.apps.googleusercontent.com"
+  GOOGLE_CLIENT_ID: "342542946406-t9c9pj2phmfpr96ik3a9eh35dbj1g5ee.apps.googleusercontent.com" // e.g. "123456789-abcdefg.apps.googleusercontent.com"
 });
